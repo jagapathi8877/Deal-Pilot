@@ -1,0 +1,33 @@
+name: DealPilot checks
+on: [push, pull_request]
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - working-directory: backend
+        run: |
+          uv sync --frozen --python 3.12
+          uv run ruff check app tests
+          uv run pytest -q
+  frontend:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://demo.invalid
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: public-fixture
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@11.3.0
+      - working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec eslint .
+          pnpm exec prettier --check src tests
+          pnpm test
+          pnpm build
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test

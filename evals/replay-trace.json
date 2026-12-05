@@ -1,0 +1,435 @@
+{
+  "interpretation": "reviewed fixture",
+  "turns": [
+    {
+      "stage": 1,
+      "customer": "రాజమండ్రిలో ఫిబ్రవరి 14న పెళ్లి ఉంది. 500 మంది వస్తారు. ఐదు లక్షల బడ్జెట్ ఉంది.",
+      "understood": {
+        "city": "Rajahmundry",
+        "intent": "requirements",
+        "language": "te",
+        "event_date": "2027-02-14",
+        "guest_count": 500,
+        "budget_paise": 50000000
+      },
+      "owner_calculation": {},
+      "saved": {
+        "version": 1,
+        "details": {
+          "city": "Rajahmundry",
+          "event_date": "2027-02-14",
+          "guest_count": 500,
+          "budget_paise": 50000000
+        }
+      },
+      "reply": "మీకు ఏసీ ఫంక్షన్ హాల్, క్యాటరింగ్, డెకరేషన్, ఫోటోగ్రఫీ అవసరమా? ఏ ప్రాంతాలు కావాలి?",
+      "agents": [
+        "Supervisor",
+        "Requirements"
+      ],
+      "owner_quote": null
+    },
+    {
+      "stage": 2,
+      "customer": "Yes. We need all those services near Morampudi or Bommuru.",
+      "understood": {
+        "ac": true,
+        "areas": [
+          "Morampudi",
+          "Bommuru"
+        ],
+        "intent": "requirements",
+        "language": "en",
+        "services": [
+          "venue",
+          "catering",
+          "decoration",
+          "photography"
+        ]
+      },
+      "owner_calculation": {},
+      "saved": {
+        "version": 2,
+        "details": {
+          "ac": true,
+          "city": "Rajahmundry",
+          "areas": [
+            "Morampudi",
+            "Bommuru"
+          ],
+          "services": [
+            "venue",
+            "catering",
+            "decoration",
+            "photography"
+          ],
+          "event_date": "2027-02-14",
+          "guest_count": 500,
+          "budget_paise": 50000000
+        }
+      },
+      "reply": "Available partner venues: Morampudi Convention Hall, Bommuru Grand Hall.",
+      "agents": [
+        "Supervisor",
+        "Requirements",
+        "Venue"
+      ],
+      "owner_quote": null
+    },
+    {
+      "stage": 3,
+      "customer": "Which function halls are available?",
+      "understood": {
+        "intent": "venues",
+        "language": "en"
+      },
+      "owner_calculation": {},
+      "saved": {
+        "version": 2,
+        "details": {
+          "ac": true,
+          "city": "Rajahmundry",
+          "areas": [
+            "Morampudi",
+            "Bommuru"
+          ],
+          "services": [
+            "venue",
+            "catering",
+            "decoration",
+            "photography"
+          ],
+          "event_date": "2027-02-14",
+          "guest_count": 500,
+          "budget_paise": 50000000
+        }
+      },
+      "reply": "Available partner venues: Morampudi Convention Hall, Bommuru Grand Hall.",
+      "agents": [
+        "Supervisor",
+        "Requirements",
+        "Venue"
+      ],
+      "owner_quote": null
+    },
+    {
+      "stage": 4,
+      "customer": "Give me the complete wedding package price.",
+      "understood": {
+        "intent": "quote",
+        "language": "en"
+      },
+      "owner_calculation": {
+        "pricing": {
+          "venue": "Morampudi Convention Hall",
+          "floor_paise": 41176471,
+          "guest_count": 500,
+          "selling_paise": 45000000,
+          "direct_cost_paise": 35000000,
+          "floor_whole_rupees": 411765
+        }
+      },
+      "saved": {
+        "version": 2,
+        "details": {
+          "ac": true,
+          "city": "Rajahmundry",
+          "areas": [
+            "Morampudi",
+            "Bommuru"
+          ],
+          "services": [
+            "venue",
+            "catering",
+            "decoration",
+            "photography"
+          ],
+          "event_date": "2027-02-14",
+          "guest_count": 500,
+          "budget_paise": 50000000
+        }
+      },
+      "reply": "Quotation v1: ₹4,50,000 for 500 guests at Morampudi Convention Hall, including Traditional Andhra vegetarian meals, Premium Floral Mandapam, Photography and videography, Additional arrangements. Subject to final availability and acceptance.",
+      "agents": [
+        "Supervisor",
+        "Requirements",
+        "Venue",
+        "Package"
+      ],
+      "owner_quote": {
+        "version": 1,
+        "selling_paise": 45000000,
+        "cost_paise": 35000000
+      }
+    },
+    {
+      "stage": 5,
+      "customer": "Actually, our guest count has increased to 700.",
+      "understood": {
+        "intent": "requirements",
+        "language": "en",
+        "guest_count": 700
+      },
+      "owner_calculation": {
+        "pricing": {
+          "venue": "Bommuru Grand Hall",
+          "floor_paise": 51176471,
+          "guest_count": 700,
+          "selling_paise": 50000000,
+          "direct_cost_paise": 43500000,
+          "floor_whole_rupees": 511765
+        }
+      },
+      "saved": {
+        "version": 3,
+        "details": {
+          "ac": true,
+          "city": "Rajahmundry",
+          "areas": [
+            "Morampudi",
+            "Bommuru"
+          ],
+          "services": [
+            "venue",
+            "catering",
+            "decoration",
+            "photography"
+          ],
+          "event_date": "2027-02-14",
+          "guest_count": 700,
+          "budget_paise": 50000000
+        }
+      },
+      "reply": "Bommuru Grand Hall accommodates 700 guests. The original service combination exceeds the package limit. May we keep the catering and check a simpler mandapam?",
+      "agents": [
+        "Supervisor",
+        "Requirements",
+        "Venue",
+        "Package"
+      ],
+      "owner_quote": {
+        "version": 1,
+        "selling_paise": 45000000,
+        "cost_paise": 35000000
+      }
+    },
+    {
+      "stage": 6,
+      "customer": "We cannot increase our budget. Keep the food quality the same.",
+      "understood": {
+        "intent": "simplify",
+        "language": "en"
+      },
+      "owner_calculation": {
+        "pricing": {
+          "venue": "Bommuru Grand Hall",
+          "floor_paise": 50000000,
+          "guest_count": 700,
+          "selling_paise": 50000000,
+          "direct_cost_paise": 42500000,
+          "floor_whole_rupees": 500000
+        }
+      },
+      "saved": {
+        "version": 3,
+        "details": {
+          "ac": true,
+          "city": "Rajahmundry",
+          "areas": [
+            "Morampudi",
+            "Bommuru"
+          ],
+          "services": [
+            "venue",
+            "catering",
+            "decoration",
+            "photography"
+          ],
+          "event_date": "2027-02-14",
+          "guest_count": 700,
+          "budget_paise": 50000000
+        }
+      },
+      "reply": "Quotation v2: ₹5,00,000 for 700 guests at Bommuru Grand Hall, including Traditional Andhra vegetarian meals, Traditional Mandapam, Photography and videography, Additional arrangements. Subject to final availability and acceptance.",
+      "agents": [
+        "Supervisor",
+        "Requirements",
+        "Venue",
+        "Vendor",
+        "Package"
+      ],
+      "owner_quote": {
+        "version": 2,
+        "selling_paise": 50000000,
+        "cost_paise": 42500000
+      }
+    },
+    {
+      "stage": 7,
+      "customer": "Can you give the revised package for ₹4.85 lakh?",
+      "understood": {
+        "intent": "offer",
+        "language": "en",
+        "offer_paise": 48500000
+      },
+      "owner_calculation": {
+        "negotiation": {
+          "floor_paise": 50000000,
+          "requested_paise": 48500000,
+          "resulting_margin": "12.37"
+        }
+      },
+      "saved": {
+        "version": 3,
+        "details": {
+          "ac": true,
+          "city": "Rajahmundry",
+          "areas": [
+            "Morampudi",
+            "Bommuru"
+          ],
+          "services": [
+            "venue",
+            "catering",
+            "decoration",
+            "photography"
+          ],
+          "event_date": "2027-02-14",
+          "guest_count": 700,
+          "budget_paise": 50000000
+        }
+      },
+      "reply": "I have requested a version-specific manager decision. Your current quotation still applies.",
+      "agents": [
+        "Supervisor",
+        "Requirements",
+        "Negotiation"
+      ],
+      "owner_quote": {
+        "version": 2,
+        "selling_paise": 50000000,
+        "cost_paise": 42500000
+      }
+    },
+    {
+      "stage": 8,
+      "customer": "Okay, arrange a visit to the Bommuru hall.",
+      "understood": {
+        "intent": "visit",
+        "language": "en"
+      },
+      "owner_calculation": {},
+      "saved": {
+        "version": 3,
+        "details": {
+          "ac": true,
+          "city": "Rajahmundry",
+          "areas": [
+            "Morampudi",
+            "Bommuru"
+          ],
+          "services": [
+            "venue",
+            "catering",
+            "decoration",
+            "photography"
+          ],
+          "event_date": "2027-02-14",
+          "guest_count": 700,
+          "budget_paise": 50000000
+        }
+      },
+      "reply": "A visit is available on 2027-02-07 at 11:00 IST. Please confirm this appointment.",
+      "agents": [
+        "Supervisor",
+        "Requirements",
+        "Booking"
+      ],
+      "owner_quote": {
+        "version": 2,
+        "selling_paise": 50000000,
+        "cost_paise": 42500000
+      }
+    },
+    {
+      "stage": 9,
+      "customer": "We accept the ₹5 lakh package. Proceed with the booking.",
+      "understood": {
+        "intent": "accept",
+        "language": "en",
+        "offer_paise": 50000000
+      },
+      "owner_calculation": {},
+      "saved": {
+        "version": 3,
+        "details": {
+          "ac": true,
+          "city": "Rajahmundry",
+          "areas": [
+            "Morampudi",
+            "Bommuru"
+          ],
+          "services": [
+            "venue",
+            "catering",
+            "decoration",
+            "photography"
+          ],
+          "event_date": "2027-02-14",
+          "guest_count": 700,
+          "budget_paise": 50000000
+        }
+      },
+      "reply": "Your accepted package is saved. Final resource checks, manager approval and a verified advance are pending.",
+      "agents": [
+        "Supervisor",
+        "Requirements",
+        "Booking"
+      ],
+      "owner_quote": {
+        "version": 2,
+        "selling_paise": 50000000,
+        "cost_paise": 42500000
+      }
+    },
+    {
+      "stage": 10,
+      "customer": "Please confirm that all wedding arrangements are being handled.",
+      "understood": {
+        "intent": "operations",
+        "language": "en"
+      },
+      "owner_calculation": {},
+      "saved": {
+        "version": 3,
+        "details": {
+          "ac": true,
+          "city": "Rajahmundry",
+          "areas": [
+            "Morampudi",
+            "Bommuru"
+          ],
+          "services": [
+            "venue",
+            "catering",
+            "decoration",
+            "photography"
+          ],
+          "event_date": "2027-02-14",
+          "guest_count": 700,
+          "budget_paise": 50000000
+        }
+      },
+      "reply": "Your latest reservation is pending approval. We will share verified arrangement updates.",
+      "agents": [
+        "Supervisor",
+        "Event Operations"
+      ],
+      "owner_quote": {
+        "version": 2,
+        "selling_paise": 50000000,
+        "cost_paise": 42500000
+      }
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+[
+  [
+    "రాజమండ్రిలో ఫిబ్రవరి 14న పెళ్లి ఉంది. 500 మంది వస్తారు. ఐదు లక్షల బడ్జెట్ ఉంది.",
+    {
+      "intent": "requirements",
+      "city": "Rajahmundry",
+      "event_date": "2027-02-14",
+      "guest_count": 500,
+      "budget_paise": 50000000,
+      "language": "te"
+    }
+  ],
+  [
+    "Yes. We need all those services near Morampudi or Bommuru.",
+    {
+      "intent": "requirements",
+      "areas": [
+        "Morampudi",
+        "Bommuru"
+      ],
+      "ac": true,
+      "services": [
+        "venue",
+        "catering",
+        "decoration",
+        "photography"
+      ]
+    }
+  ],
+  [
+    "Which function halls are available?",
+    {
+      "intent": "venues"
+    }
+  ],
+  [
+    "Give me the complete wedding package price.",
+    {
+      "intent": "quote"
+    }
+  ],
+  [
+    "Actually, our guest count has increased to 700.",
+    {
+      "intent": "requirements",
+      "guest_count": 700
+    }
+  ],
+  [
+    "We cannot increase our budget. Keep the food quality the same.",
+    {
+      "intent": "simplify"
+    }
+  ],
+  [
+    "Can you give the revised package for ₹4.85 lakh?",
+    {
+      "intent": "offer",
+      "offer_paise": 48500000
+    }
+  ],
+  [
+    "Okay, arrange a visit to the Bommuru hall.",
+    {
+      "intent": "visit"
+    }
+  ],
+  [
+    "We accept the ₹5 lakh package. Proceed with the booking.",
+    {
+      "intent": "accept",
+      "offer_paise": 50000000
+    }
+  ],
+  [
+    "Please confirm that all wedding arrangements are being handled.",
+    {
+      "intent": "operations"
+    }
+  ]
+]

@@ -1,0 +1,21 @@
+{
+  "groq_routes": {
+    "primary": true,
+    "reasoning": true,
+    "light": true
+  },
+  "telegram_customer": "dealpilot8877_bot",
+  "telegram_owner": "DealPilotOwner8877_bot",
+  "te": {
+    "bytes": 188204,
+    "transcript": "మూరం",
+    "input": "మోరంపూడిలో ఐదు వందల మందికి పెళ్లి హాలు కావాలి.",
+    "guest_count_recognized": false
+  },
+  "en": {
+    "bytes": 121004,
+    "transcript": "We need a wedding hall for 500 guests.",
+    "input": "We need a wedding hall for five hundred guests.",
+    "guest_count_recognized": true
+  }
+}

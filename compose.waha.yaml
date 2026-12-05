@@ -1,0 +1,27 @@
+name: dealpilot-whatsapp
+services:
+  waha:
+    image: ${WAHA_IMAGE:?Run the WAHA setup first}
+    restart: unless-stopped
+    init: true
+    ports:
+      - '127.0.0.1:3001:3000'
+    env_file: .env.waha
+    shm_size: '512mb'
+    volumes:
+      - waha_sessions:/app/.sessions
+      - waha_media:/app/.media
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3000/api/sessions',{headers:{'X-Api-Key':process.env.WAHA_API_KEY}}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+volumes:
+  waha_sessions:
+  waha_media:

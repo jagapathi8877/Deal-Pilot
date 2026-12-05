@@ -1,0 +1,55 @@
+name: dealpilot-app
+x-backend: &backend
+  image: dealpilot-backend:pdf
+  build: ./backend
+  env_file: [.env.local, .env.services]
+  environment:
+    DATABASE_URL: ""
+    SUPABASE_SECRET_KEY: ""
+    LANGGRAPH_STRICT_MSGPACK: "true"
+    DEALPILOT_TRANSACTION_POOL_PORT: "6543"
+  volumes:
+    - ./work/model-cache:/srv/work/model-cache:ro
+    - ./SETUP/embedding-model.json:/srv/SETUP/embedding-model.json:ro
+  restart: unless-stopped
+  networks: [runtime]
+services:
+  api:
+    <<: *backend
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/health',timeout=10)"]
+      interval: 30s
+      timeout: 12s
+      retries: 3
+  worker:
+    <<: *backend
+    command: ["celery","-A","app.jobs.celery_app:app","worker","--concurrency=1","--loglevel=WARNING"]
+  beat:
+    <<: *backend
+    command: ["celery","-A","app.jobs.celery_app:app","beat","--loglevel=WARNING","--schedule=/var/lib/celery/schedule"]
+    volumes: [beat_state:/var/lib/celery]
+  customer_bot:
+    <<: *backend
+    profiles: [telegram]
+    command: ["python","-m","app.integrations.messaging.telegram","customer"]
+  owner_bot:
+    <<: *backend
+    profiles: [telegram]
+    command: ["python","-m","app.integrations.messaging.telegram","owner"]
+  frontend:
+    build:
+      context: frontend
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
+    ports: ["127.0.0.1:3000:3000"]
+    networks: [runtime]
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  beat_state:
+networks:
+  runtime:
+    external: true
+    name: dealpilot-services_default

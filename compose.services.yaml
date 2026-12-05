@@ -1,0 +1,38 @@
+name: dealpilot-services
+services:
+  redis:
+    image: ${REDIS_IMAGE:?Initialize service settings first}
+    restart: unless-stopped
+    ports: ['127.0.0.1:6379:6379']
+    env_file: .env.services
+    command: ['/bin/sh', '-c', 'exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"']
+    volumes: [redis_data:/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      options: {max-size: '10m', max-file: '3'}
+  tools:
+    image: dealpilot-local-tools:2026-12-03
+    build:
+      context: SETUP/local-tools
+      args:
+        PYTHON_IMAGE: ${PYTHON_IMAGE:?Initialize service settings first}
+    profiles: [tools]
+    volumes: ['./work/setup-checks:/work']
+    security_opt: ['no-new-privileges:true']
+  flower:
+    image: dealpilot-local-tools:2026-12-03
+    profiles: [monitoring]
+    restart: unless-stopped
+    env_file: .env.services
+    entrypoint: ['/bin/sh', '-c', 'exec celery --broker="$$CELERY_BROKER_URL" flower --port=5555 --basic_auth="$$FLOWER_USERNAME:$$FLOWER_PASSWORD"']
+    ports: ['127.0.0.1:5555:5555']
+    depends_on:
+      redis: {condition: service_healthy}
+    logging:
+      options: {max-size: '10m', max-file: '3'}
+volumes:
+  redis_data:

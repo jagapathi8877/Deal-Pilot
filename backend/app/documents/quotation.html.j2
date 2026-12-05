@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><style>@page{size:A4;margin:23mm}body{font:12pt "Noto Sans","Noto Sans Telugu",sans-serif;color:#193d3a}h1{margin-top:28pt}table{border-collapse:collapse;width:100%}td{padding:6pt;border-bottom:1px solid #ddd}p{line-height:1.5}</style>
+<header>Godavari Events · Morampudi, Rajahmundry</header><h1>Wedding quotation · వివాహ కొటేషన్</h1>
+<p>{% if reference %}{{ reference }} · {% endif %}Version {{ version }} · {{ q.status }}{% if q.synthetic %} · Synthetic demonstration{% endif %}</p>
+<h2>{{ q.venue }}</h2><p>{{ q.date }} · {{ q.guests }} guests</p>
+<h3>Included services</h3><ul>{% for item in q.services %}<li>{{ item }}</li>{% endfor %}</ul>
+{% if allocations %}<table>{% for label,amount in allocations %}<tr><td>{{ label }}</td><td>{{ inr(amount) }}</td></tr>{% endfor %}</table>{% endif %}
+<h2>Total {{ inr(q.selling_paise) }}</h2><p>Valid until {{ until }}</p>
+{% for key in ['exclusions','taxes','payment','cancellation'] %}<p><b>{{ key|capitalize }}</b> · {{ q.terms[key] }}</p>{% endfor %}

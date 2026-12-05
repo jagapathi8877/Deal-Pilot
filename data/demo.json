@@ -1,0 +1,106 @@
+{
+  "business": "GODAVARI_EVENTS",
+  "date": "2027-02-14",
+  "city": "Rajahmundry",
+  "venues": [
+    [
+      "RJM_V001",
+      "Morampudi Convention Hall",
+      "Morampudi",
+      600,
+      100000,
+      "ac_hall",
+      true
+    ],
+    [
+      "RJM_V002",
+      "Bommuru Grand Hall",
+      "Bommuru",
+      800,
+      125000,
+      "ac_hall",
+      true
+    ],
+    [
+      "RJM_V003",
+      "Kolamuru Garden Venue",
+      "Kolamuru",
+      1000,
+      80000,
+      "outdoor",
+      true
+    ],
+    [
+      "RJM_V004",
+      "Dowleswaram Celebration Hall",
+      "Dowleswaram",
+      350,
+      65000,
+      "ac_hall",
+      true
+    ],
+    [
+      "RJM_V005",
+      "Korukonda Premium Hall",
+      "Korukonda",
+      750,
+      120000,
+      "ac_hall",
+      false
+    ]
+  ],
+  "vendors": [
+    [
+      "RJM_C001",
+      "Demo Andhra catering",
+      "catering",
+      "Traditional Andhra vegetarian meals",
+      300,
+      true,
+      false
+    ],
+    [
+      "RJM_D001",
+      "Demo Kadiyam Floral Decorators",
+      "decoration",
+      "Premium Floral Mandapam",
+      45000,
+      false,
+      false
+    ],
+    [
+      "RJM_D001",
+      "Demo Kadiyam Floral Decorators",
+      "decoration",
+      "Traditional Mandapam",
+      35000,
+      false,
+      true
+    ],
+    [
+      "RJM_P001",
+      "Demo photography team",
+      "photography",
+      "Photography and videography",
+      35000,
+      false,
+      false
+    ],
+    [
+      "RJM_A001",
+      "Godavari Events",
+      "planning",
+      "Additional arrangements",
+      20000,
+      false,
+      false
+    ]
+  ],
+  "original_selling_allocations_inr": [
+    130000,
+    180000,
+    65000,
+    50000,
+    25000
+  ]
+}

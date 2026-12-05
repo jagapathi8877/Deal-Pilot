@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "message": "రాజమండ్రిలో 2027 ఫిబ్రవరి 14న పెళ్లి. అతిథులు 500 మంది, బడ్జెట్ ఐదు లక్షలు.",
+      "fields": 4,
+      "wrong_fields": [],
+      "seconds": 2.11
+    },
+    {
+      "message": "Rajahmundry wedding, 700 మంది. Our maximum is five lakh rupees.",
+      "fields": 4,
+      "wrong_fields": [],
+      "seconds": 9.203
+    },
+    {
+      "message": "Wedding in Rajahmundry on 14 February 2027. We still need to count the guests.",
+      "fields": 4,
+      "wrong_fields": [],
+      "seconds": 6.953
+    },
+    {
+      "message": "Morrampudi or Bommuru near Rajahmundry, 500 guests, date undecided.",
+      "fields": 3,
+      "wrong_fields": [],
+      "seconds": 0.672
+    }
+  ],
+  "fields_total": 15,
+  "fields_correct": 15,
+  "inference_seconds_p50": 4.5315,
+  "inference_seconds_p95_nearest_rank": 9.203,
+  "groq_usage": {
+    "qwen/qwen3.8-27b": {
+      "input_tokens": 3664,
+      "total_tokens": 4133,
+      "output_tokens": 469
+    }
+  },
+  "retrieval": [
+    {
+      "query": "Does the Morampudi hall have guest rooms?",
+      "source_page_found": true
+    },
+    {
+      "query": "మోరంపూడి హాల్లో బయట క్యాటరింగ్ అనుమతి ఉందా?",
+      "source_page_found": true
+    },
+    {
+      "query": "Can we bring our own caterer to Morampudi?",
+      "source_page_found": true
+    }
+  ],
+  "recall_at_3": 1.0
+}

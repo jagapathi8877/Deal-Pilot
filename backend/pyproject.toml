@@ -1,0 +1,26 @@
+[project]
+name = "dealpilot-ai"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+ "fastapi", "uvicorn", "pydantic>=2,<3", "pydantic-settings", "httpx",
+ "psycopg[binary,pool]", "pgvector", "langgraph", "langgraph-checkpoint-postgres",
+ "langchain-core", "langchain-groq", "sentence-transformers", "torch", "ortools",
+ "celery[redis]", "python-telegram-bot", "google-api-python-client", "google-auth-oauthlib",
+ "pypdf", "pdf2image", "pytesseract", "jinja2", "weasyprint", "pillow", "openpyxl", "pandas"
+]
+[dependency-groups]
+dev = ["pytest", "ruff"]
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+[tool.ruff]
+line-length = 120
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }

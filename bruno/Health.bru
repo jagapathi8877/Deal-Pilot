@@ -1,0 +1,17 @@
+meta {
+  name: Service health
+  type: http
+  seq: 1
+}
+get {
+  url: http://127.0.0.1:8000/health
+  body: none
+  auth: none
+}
+tests {
+  test("Database reachable and deferred connections disabled", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.database).to.equal("connected");
+    expect(res.body.calendar).to.equal("disconnected");
+  });
+}
