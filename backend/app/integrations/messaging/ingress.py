@@ -48,6 +48,8 @@ def process(mid, interpreter=interpret):
         ).fetchone()
         if not r or r["state"] == "failed":
             raise ValueError("Failed message requires planner review")
+        if r["state"] == "processed" and r["control_response"] is not None:
+            return r["control_response"]
         try:
             with db.transaction():
                 from app.integrations.messaging.waha_media import control
@@ -65,8 +67,8 @@ def process(mid, interpreter=interpret):
             failure = exc
         else:
             db.execute(
-                "update message_inbox set state='processed',error_code=null where business_id=%s and id=%s",
-                (ctx.business, mid),
+                "update message_inbox set state='processed',error_code=null,control_response=%s where business_id=%s and id=%s",
+                (Jsonb(response), ctx.business, mid),
             )
             return response
     raise failure

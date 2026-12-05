@@ -50,7 +50,10 @@ def transcript(data, language="te", client=None):
             timeout=30,
         )
         result.raise_for_status()
-        text = result.json()["results"]["channels"][0]["alternatives"][0]["transcript"].strip()
+        try:
+            text = result.json()["results"]["channels"][0]["alternatives"][0]["transcript"].strip()
+        except (AttributeError, IndexError, KeyError, TypeError) as exc:
+            raise ValueError("Transcription unavailable") from exc
         if not text:
             raise ValueError("Transcription unavailable")
         return text

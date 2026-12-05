@@ -30,7 +30,7 @@ def run(live=False):
         return code
     check('Backend rules and adapter contracts',[py,'-m','pytest','-q'],ROOT/'backend')
     if live:
-        for script in ('check_security','api_acceptance','check_advanced','policy_acceptance','authority_acceptance','ingress_acceptance','acceptance_db','job_acceptance','replay'):
+        for script in ('check_security','api_acceptance','check_advanced','policy_acceptance','authority_acceptance','ingress_acceptance','acceptance_db','job_acceptance','replay','telegram_remediation_acceptance'):
             check(script,[py,str(ROOT/'scripts'/f'{script}.py')])
     import shutil
     pnpm=shutil.which('pnpm.cmd' if os.name=='nt' else 'pnpm')

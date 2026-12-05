@@ -46,6 +46,7 @@ MODULES = {
     "operations": "select id,booking_id,scope_label,due_at,state from event_tasks where business_id=%s order by due_at",
     "payments": "select booking_id,provider,amount_paise,currency,state,synthetic,received_at from payments where business_id=%s order by received_at desc",
     "approvals": "select id,kind,quote_version,policy_version,amount_paise,state,expires_at from action_requests where business_id=%s order by created_at desc",
+    "pending-approvals": "select id,kind,quote_version,amount_paise,expires_at from action_requests where business_id=%s and state='pending' and expires_at>now() order by expires_at,id",
     "monitoring": "select event_ref,agents,utterance,understood,reply,private_result,created_at from agent_runs where business_id=%s order by created_at desc",
     "opportunities": "select l.id,l.customer_id,l.status,l.score from leads l where business_id=%s and not exists(select from bookings b where b.business_id=l.business_id and b.customer_id=l.customer_id and b.status='confirmed' and b.purpose='wedding') order by l.score desc",
     "incidents": "select id,booking_id,kind,state,recommendation from event_incidents where business_id=%s order by created_at desc",

@@ -1,5 +1,7 @@
 """One transaction per provider update. Keep SQL rows out of checkpoint state and public responses."""
 
+import re
+from collections import defaultdict
 from hashlib import sha256
 from typing import TypedDict
 from uuid import uuid4
@@ -64,30 +66,46 @@ def handle(db, ctx, provider, account, chat, event, text, interpreter=intake.int
         (b, lead),
     ).fetchone() or {"details": {}, "version": 0}
     previous_run = db.execute(
-        "select reply from agent_runs where business_id=%s and customer_id=%s order by created_at desc limit 1", (b, c)
+        """select response from inbound_events where business_id=%s and customer_id=%s and identity_id=%s
+        and provider=%s and account_ref=%s order by received_at desc,id desc limit 1""",
+        (b, c, ctx.identity, provider, account),
     ).fetchone()
-    question = previous_run["reply"] if previous_run else ""
+    last = previous_run["response"] if previous_run else {}
+    question = last.get("text", "")
     if not permissions["enquiries"] or not pol["intake_enabled"]:
         return {"text": "The planner is handling enquiries manually.", "trace": []}
     current_quote = latest_quote(db, ctx)
-    turn = interpreter(
-        text,
-        {
-            "requirements": previous["details"],
-            "last_reply": question,
-            "quote_version": current_quote["version"] if current_quote else None,
-            "quoted_paise": current_quote["selling_paise"] if current_quote else None,
-        },
-    )
+    previous_context = {
+        "requirements": previous["details"],
+        "last_reply": question,
+        "pending_dates": last.get("pending_dates"),
+        "quote_version": current_quote["version"] if current_quote else None,
+        "quoted_paise": current_quote["selling_paise"] if current_quote else None,
+    }
+    command, _, argument = text.strip().partition(" ")
+    confirm_booking = provider == "telegram" and command.casefold() == "/confirmbooking"
+    if confirm_booking:
+        turn = intake.Interpretation(intent="accept")
+    elif text.strip().casefold() == "stop follow-ups":
+        turn = intake.Interpretation(intent="opt_out")
+    elif previous_context["pending_dates"] and intake.AFFIRMATIVE.fullmatch(text.strip()):
+        turn = intake.Interpretation(
+            intent="venue_dates", language="te" if any("ఀ" <= character <= "౿" for character in text) else "en"
+        )
+    else:
+        turn = interpreter(text, previous_context)
     if not isinstance(turn, intake.Interpretation):
         raise TypeError("Invalid interpretation")
-    if turn.city:
+    turn = intake.validate_commercial_language(turn, text, previous_context)
+    if turn.intent in ("requirements", "venues", "venue_dates", "quote", "simplify", "clarify"):
         locality = db.execute(
-            "select distinct city,area from venues where business_id=%s and approved and lower(area)=lower(%s) and lower(city)<>lower(area)",
-            (b, turn.city),
+            "select distinct city,area from venues where business_id=%s and approved", (b,)
         ).fetchall()
-        if len(locality) == 1:
-            turn = turn.model_copy(update={"city": locality[0]["city"], "areas": turn.areas or [locality[0]["area"]]})
+        turn = intake.catalogue_location(turn, text, previous["details"], locality)
+        if turn.intent == "clarify" and (
+            (turn.city and turn.areas == []) or ((turn.city or turn.budget_paise) and not turn.clarify)
+        ):
+            turn = turn.model_copy(update={"intent": "requirements"})
     private = {}
 
     def outcome(s, name, reply="", **fields):
@@ -98,8 +116,12 @@ def handle(db, ctx, provider, account, chat, event, text, interpreter=intake.int
 
     def requirements(s):
         req = previous["details"]
-        if turn.intent in ("requirements", "quote", "simplify") or not req:
-            req = intake.update_requirements(req, turn)
+        if turn.intent in ("requirements", "quote", "simplify", "venues", "venue_dates") or not req:
+            edits = turn
+            if turn.intent in ("venues", "venue_dates"):
+                # A venue lookup is a narrower action within the same package enquiry.
+                edits = turn.model_copy(update={"services": None})
+            req = intake.update_requirements(req, edits)
         version = previous["version"]
         if req != previous["details"] or version == 0:
             version += 1
@@ -107,7 +129,11 @@ def handle(db, ctx, provider, account, chat, event, text, interpreter=intake.int
                 "insert into wedding_requirements(business_id,customer_id,lead_id,version,policy_version,details) values(%s,%s,%s,%s,%s,%s)",
                 (b, c, lead, version, pol["version"], Jsonb(req)),
             )
-        missing = intake.missing(req)
+        missing = intake.missing(req, turn.intent)
+        if turn.intent in ("offer", "visit", "confirm_visit", "accept"):
+            missing = []
+        if turn.intent == "venue_dates":
+            private["pending_dates"] = "window"
         db.execute(
             "update leads set status=%s,score=%s where business_id=%s and id=%s",
             ("collecting" if missing else "qualified", intake.lead_score(req, turn.intent), b, lead),
@@ -122,9 +148,35 @@ def handle(db, ctx, provider, account, chat, event, text, interpreter=intake.int
     def venue(s):
         if not permissions["venues"]:
             return outcome(s, "Venue", "Venue recommendations require owner authorization.")
+        if turn.intent == "venue_dates":
+            start, end = turn.date_from, turn.date_to
+            if not start or not end or not 0 <= (end - start).days <= 61:
+                return outcome(
+                    s, "Venue", "Which date range should I check? Send a start and end date, up to 62 days apart."
+                )
+            options = catalogue.venues(db, ctx, s["requirements"], window=(start, end))
+            found = defaultdict(list)
+            for item in options:
+                found[item["event_date"]].append(item["name"])
+            private["pending_dates"] = None if found else "window"
+            if not found:
+                return outcome(
+                    s,
+                    "Venue",
+                    "I found no approved options in that date range. Which other dates or areas should I check?",
+                )
+            rows = [f"{day:%d %B %Y} · {', '.join(names)}" for day, names in list(found.items())[:10]]
+            text = "Partner venue options\n" + "\n".join(rows)
+            return outcome(
+                s,
+                "Venue",
+                text + "\nTell me which date to check next. Final availability requires partner confirmation.",
+            )
         options = catalogue.venues(db, ctx, s["requirements"])
         private["options"] = options
         names = [v["name"] for v in options]
+        if not names:
+            private["pending_dates"] = "alternatives"
         reply = (
             "Available partner venues: " + ", ".join(names) + "."
             if names
@@ -194,7 +246,13 @@ def handle(db, ctx, provider, account, chat, event, text, interpreter=intake.int
             "insert into customer_offers(business_id,customer_id,quote_id,quote_version,proposed_paise) values(%s,%s,%s,%s,%s) on conflict do nothing",
             (b, c, q["id"], q["version"], offer),
         )
-        if offer >= q["selling_paise"]:
+        if offer == q["selling_paise"]:
+            return outcome(
+                s,
+                "Negotiation",
+                "That matches your current quotation. Would you like to review the package before accepting?",
+            )
+        if offer > q["selling_paise"]:
             return outcome(s, "Negotiation", "Your current quotation is already lower than that amount.")
         if offer < floor or not permissions["discounts"]:
             request_action(db, ctx, q, "discount", offer)
@@ -207,11 +265,50 @@ def handle(db, ctx, provider, account, chat, event, text, interpreter=intake.int
 
     def booking(s):
         q = latest_quote(db, ctx)
+        if confirm_booking and q:
+            token = db.execute(
+                """select response->'booking_confirmation' as confirmation from inbound_events
+                where business_id=%s and customer_id=%s and identity_id=%s and provider=%s and account_ref=%s
+                and received_at > now()-interval '15 minutes' and response->'booking_confirmation'->>'token'=%s
+                order by received_at desc limit 1""",
+                (b, c, ctx.identity, provider, account, argument.strip()),
+            ).fetchone()
+            expected = {
+                "quote": str(q["id"]),
+                "version": q["version"],
+                "amount": q["selling_paise"],
+                "purpose": "wedding",
+                "token": argument.strip(),
+            }
+            if not token or token["confirmation"] != expected:
+                return outcome(
+                    s, "Booking", "That confirmation is unavailable. Ask to accept the current quotation first."
+                )
+            confirmed = db.execute(
+                "select status from bookings where business_id=%s and customer_id=%s and quote_id=%s and purpose='wedding'",
+                (b, c, q["id"]),
+            ).fetchone()
+            if confirmed:
+                return outcome(s, "Booking", f"Your wedding booking is {confirmed['status'].replace('_', ' ')}.")
         if not fresh(db, ctx, q):
             return outcome(s, "Booking", "Please request a current quotation before arranging a visit or booking.")
         if turn.intent == "accept":
-            if turn.offer_paise != q["selling_paise"]:
+            if not confirm_booking and turn.offer_paise != q["selling_paise"]:
                 return outcome(s, "Booking", "Please confirm the current quoted price and version.")
+            if not confirm_booking and provider == "telegram":
+                token = uuid4().hex
+                private["booking_confirmation"] = {
+                    "token": token,
+                    "quote": str(q["id"]),
+                    "version": q["version"],
+                    "amount": q["selling_paise"],
+                    "purpose": "wedding",
+                }
+                return outcome(
+                    s,
+                    "Booking",
+                    f"Review wedding quote v{q['version']} for {inr(q['selling_paise'])}. To accept it, send /confirmbooking {token} within 15 minutes.",
+                )
             return outcome(s, "Booking", accept(db, ctx, q, s["requirements"], event))
         if not permissions["visits"]:
             return outcome(s, "Booking", "Visit scheduling requires manager approval.")
@@ -223,21 +320,32 @@ def handle(db, ctx, provider, account, chat, event, text, interpreter=intake.int
         return outcome(s, "Booking", reply)
 
     def operations(s):
+        purpose = "visit" if re.search(r"\b(?:visit|appointment)\b|సందర్శన", text, re.IGNORECASE) else "wedding"
         rows = db.execute(
-            "select status from bookings where business_id=%s and customer_id=%s order by created_at desc limit 1",
-            (b, c),
+            "select status from bookings where business_id=%s and customer_id=%s and purpose=%s order by created_at desc limit 1",
+            (b, c, purpose),
         ).fetchone()
         return outcome(
             s,
             "Event Operations",
-            f"Your latest reservation is {rows['status'].replace('_', ' ')}. We will share verified arrangement updates."
+            f"Your {'venue visit' if purpose == 'visit' else 'wedding booking'} is {rows['status'].replace('_', ' ')}."
             if rows
-            else "There is no recorded reservation yet.",
+            else (
+                "There is no recorded venue visit yet."
+                if purpose == "visit"
+                else "There is no recorded wedding booking yet."
+            ),
         )
 
     def followup(s):
         allow = turn.intent != "opt_out"
-        if allow and (not turn.followup_days or not permissions["followups"]):
+        if allow and not permissions["followups"]:
+            return outcome(
+                s, "Follow-up", "Automatic follow-ups are unavailable. You can return to this chat at any time."
+            )
+        if allow and provider in ("telegram", "waha") and not intake.explicit_followup(text):
+            return outcome(s, "Follow-up", "Would you like us to contact you later? If so, tell us when.")
+        if allow and not turn.followup_days:
             return outcome(s, "Follow-up", "When would you like us to contact you?")
         db.execute(
             "insert into consent_records values(%s,%s,'follow_up',%s,now()) on conflict(business_id,customer_id,purpose) do update set allowed=excluded.allowed,updated_at=now()",
@@ -337,7 +445,8 @@ def handle(db, ctx, provider, account, chat, event, text, interpreter=intake.int
         lambda s: (
             END
             if not s["options"]
-            or turn.intent == "venues"
+            or turn.intent in ("venues", "venue_dates")
+            or (turn.intent == "requirements" and intake.missing(s["requirements"]))
             or (turn.intent == "requirements" and not latest_quote(db, ctx))
             else ("vendor" if turn.intent == "simplify" else "package")
         ),
@@ -361,6 +470,9 @@ def handle(db, ctx, provider, account, chat, event, text, interpreter=intake.int
     response = {"text": result["reply"], "trace": result["trace"], "quote": result.get("quote", {})}
     if private.get("visit"):
         response["visit"] = private["visit"]
+    for key in ("pending_dates", "booking_confirmation"):
+        if private.get(key):
+            response[key] = private[key]
     db.execute(
         "insert into agent_runs(business_id,customer_id,event_ref,agents,utterance,understood,reply,private_result) values(%s,%s,%s,%s,%s,%s,%s,%s)",
         (
@@ -368,14 +480,14 @@ def handle(db, ctx, provider, account, chat, event, text, interpreter=intake.int
             c,
             event,
             result["trace"],
-            text,
+            "/confirmbooking [reference]" if confirm_booking else text,
             Jsonb(turn.model_dump(mode="json", exclude_none=True)),
             response["text"],
             Jsonb({k: v for k, v in private.items() if k in ("pricing", "negotiation")}),
         ),
     )
     db.execute(
-        "insert into inbound_events(business_id,customer_id,identity_id,provider,account_ref,event_ref,received_at,trace_id,message_hash,response) values(%s,%s,%s,%s,%s,%s,now(),%s,%s,%s)",
+        "insert into inbound_events(business_id,customer_id,identity_id,provider,account_ref,event_ref,received_at,trace_id,message_hash,response) values(%s,%s,%s,%s,%s,%s,clock_timestamp(),%s,%s,%s)",
         (b, c, ctx.identity, provider, account, event, uuid4(), digest, Jsonb(response)),
     )
     return response

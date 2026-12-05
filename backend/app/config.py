@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -25,6 +26,7 @@ class Settings(BaseSettings):
     deepgram_tts_model: str = "flux-sravani-te"
     deepgram_tts_english_model: str = "aura-2-thalia-en"
     deepgram_stt_model: str = "nova-3"
+    telegram_voice_language: Literal["te", "en-IN", "multi"] = "te"
     telegram_customer_bot_token: str = ""
     telegram_owner_bot_token: str = ""
     telegram_owner_user_id: str = ""

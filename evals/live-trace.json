@@ -80,7 +80,10 @@
       "customer": "Which function halls are available?",
       "understood": {
         "intent": "venues",
-        "language": "en"
+        "language": "en",
+        "services": [
+          "venue"
+        ]
       },
       "owner_calculation": {},
       "saved": {
@@ -163,22 +166,9 @@
       "stage": 5,
       "customer": "Actually, our guest count has increased to 700.",
       "understood": {
-        "city": "Rajahmundry",
-        "areas": [
-          "Morampudi",
-          "Bommuru"
-        ],
         "intent": "requirements",
         "language": "en",
-        "services": [
-          "venue",
-          "catering",
-          "decoration",
-          "photography"
-        ],
-        "event_date": "2027-02-14",
-        "guest_count": 700,
-        "budget_paise": 50000000
+        "guest_count": 700
       },
       "owner_calculation": {
         "pricing": {
@@ -322,6 +312,7 @@
       "stage": 8,
       "customer": "Okay, arrange a visit to the Bommuru hall.",
       "understood": {
+        "city": "Rajahmundry",
         "areas": [
           "Bommuru"
         ],
@@ -427,7 +418,7 @@
           "budget_paise": 50000000
         }
       },
-      "reply": "Your latest reservation is pending approval. We will share verified arrangement updates.",
+      "reply": "Your wedding booking is pending approval.",
       "agents": [
         "Supervisor",
         "Event Operations"

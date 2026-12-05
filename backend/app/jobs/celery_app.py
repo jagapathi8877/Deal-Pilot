@@ -132,25 +132,35 @@ def recover_message(mid):
     from app.database import customer_context
     from app.integrations.messaging.ingress import process as process_message
     from app.integrations.messaging.waha_transport import send_text
-    from app.jobs.outbox import send
 
     with transaction() as db:
         m = db.execute("select * from dealpilot_gateway.message_context(%s,%s)", (mid, cfg.business_code)).fetchone()
     if not m or (m["provider"] == "waha" and not cfg.waha_connected):
         return "disconnected"
     response = process_message(mid)
+    if m["provider"] == "telegram":
+        from telegram import Bot, LinkPreviewOptions
+
+        from app.integrations.messaging.delivery import send_reply
+
+        async def recover():
+            async with Bot(cfg.telegram_customer_bot_token) as bot:
+
+                async def send(text):
+                    await bot.send_message(
+                        m["chat_ref"], text, link_preview_options=LinkPreviewOptions(is_disabled=True)
+                    )
+
+                return await send_reply(mid, m["sender_ref"], m["chat_ref"], response["text"], send)
+
+        return asyncio.run(recover())
 
     def mark(old, new):
         with transaction() as db:
             ctx = customer_context(db, m["provider"], m["account_ref"], m["sender_ref"], m["chat_ref"])
-            if m["provider"] == "waha":
-                return db.execute(
-                    "update message_inbox set delivery_state=%s where business_id=%s and customer_id=%s and id=%s and delivery_state=%s returning id",
-                    (new, ctx.business, ctx.customer, mid, old),
-                ).fetchone()
             return db.execute(
-                "update inbound_events set transport_state=%s where business_id=%s and customer_id=%s and provider=%s and account_ref=%s and event_ref=%s and transport_state=%s returning id",
-                (new, ctx.business, ctx.customer, m["provider"], m["account_ref"], m["event_ref"], old),
+                "update message_inbox set delivery_state=%s where business_id=%s and customer_id=%s and id=%s and delivery_state=%s returning id",
+                (new, ctx.business, ctx.customer, mid, old),
             ).fetchone()
 
     if not mark("pending", "sending"):
@@ -180,7 +190,5 @@ def recover_message(mid):
             except httpx.HTTPError:
                 mark("sending", "uncertain")
                 raise
-    else:
-        asyncio.run(send(m["chat_ref"], response["text"]))
     mark("sending", "sent")
     return "sent"

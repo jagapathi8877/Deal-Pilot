@@ -4,34 +4,35 @@ from datetime import date
 from app.business_logic.pricing_engine import optimize
 
 
-def venues(db, ctx, req, limit=None):
-    day = date.fromisoformat(req["event_date"])
+def venues(db, ctx, req, limit=None, *, window=None):
+    start, end = window or (date.fromisoformat(req["event_date"]),) * 2
     # Select the newest revision before filtering; an older available row cannot hide a cancellation.
     return db.execute(
         """
-      select v.*,a.id availability_id,r.version rate_version,r.cost_paise,
+      select v.*,a.event_date,a.id availability_id,r.version rate_version,r.cost_paise,
       (.30*(case when v.area=any(%(areas)s) then 1 else 0 end)+.25*v.facility_score/100+
        .20*%(guests)s/v.capacity+.15*least(1,10000000.0/r.cost_paise)+.10*v.reliability_score/100) suitability
       from venues v join businesses b on b.id=v.business_id
-      cross join lateral (select * from venue_availability where business_id=v.business_id and venue_id=v.id
-        and event_date=%(day)s and purpose='wedding' order by revision desc limit 1) a
-      cross join lateral (select * from venue_rates where business_id=v.business_id and venue_id=v.id and valid_dates @> %(day)s
+      cross join lateral (select distinct on (event_date) * from venue_availability where business_id=v.business_id and venue_id=v.id
+        and event_date between %(start)s and %(end)s and purpose='wedding' order by event_date,revision desc) a
+      cross join lateral (select * from venue_rates where business_id=v.business_id and venue_id=v.id and valid_dates @> a.event_date
         order by version desc limit 1) r
       where v.business_id=%(b)s and v.approved and v.synthetic=b.synthetic and lower(v.city)=lower(%(city)s)
       and v.capacity>=%(guests)s and (not %(ac)s or v.venue_type='ac_hall')
       and (cardinality(%(areas)s::text[])=0 or lower(v.area)=any(select lower(unnest(%(areas)s::text[]))))
-      and r.cost_paise<=%(cap)s and a.state='available' and a.valid_until>now()
+      and (%(cap)s::bigint is null or r.cost_paise<=%(cap)s) and a.state='available' and a.valid_until>now()
       and (b.synthetic or (r.supplier_reference is not null and a.supplier_reference is not null))
-      and resource_day_open(v.id,%(day)s)
-      order by suitability desc,r.cost_paise,v.code""",
+      and resource_day_open(v.id,a.event_date)
+      order by a.event_date,suitability desc,r.cost_paise,v.code limit 100""",
         {
             "b": ctx.business,
             "areas": req.get("areas", []),
             "guests": req["guest_count"],
             "ac": req.get("ac", False),
             "city": req["city"],
-            "day": day,
-            "cap": limit or req["budget_paise"],
+            "start": start,
+            "end": end,
+            "cap": limit or req.get("budget_paise"),
         },
     ).fetchall()
 

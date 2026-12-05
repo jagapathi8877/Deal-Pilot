@@ -1,76 +1,81 @@
 {
-  "completed_utc": "2026-12-05T02:53:07.204799+00:00",
+  "completed_utc": "2026-12-05T08:51:26.686812+00:00",
   "live_database_checks": true,
   "checks": [
     {
       "check": "Backend rules and adapter contracts",
       "exit_code": 0,
-      "seconds": 12.75
+      "seconds": 15.09
     },
     {
       "check": "check_security",
       "exit_code": 0,
-      "seconds": 13.84
+      "seconds": 53.25
     },
     {
       "check": "api_acceptance",
       "exit_code": 0,
-      "seconds": 18.25
+      "seconds": 56.44
     },
     {
       "check": "check_advanced",
       "exit_code": 0,
-      "seconds": 71.58
+      "seconds": 93.88
     },
     {
       "check": "policy_acceptance",
       "exit_code": 0,
-      "seconds": 18.44
+      "seconds": 33.03
     },
     {
       "check": "authority_acceptance",
       "exit_code": 0,
-      "seconds": 19.17
+      "seconds": 59.83
     },
     {
       "check": "ingress_acceptance",
       "exit_code": 0,
-      "seconds": 18.81
+      "seconds": 26.33
     },
     {
       "check": "acceptance_db",
       "exit_code": 0,
-      "seconds": 34.64
+      "seconds": 121.08
     },
     {
       "check": "job_acceptance",
       "exit_code": 0,
-      "seconds": 9.41
+      "seconds": 11.2
     },
     {
       "check": "replay",
       "exit_code": 0,
-      "seconds": 28.39
+      "seconds": 43.0
+    },
+    {
+      "check": "telegram_remediation_acceptance",
+      "exit_code": 0,
+      "seconds": 43.22
     },
     {
       "check": "Frontend unit tests",
       "exit_code": 0,
-      "seconds": 4.97
+      "seconds": 3.3
     },
     {
       "check": "Frontend lint",
       "exit_code": 0,
-      "seconds": 24.22
+      "seconds": 12.64
     },
     {
       "check": "Frontend build",
       "exit_code": 0,
-      "seconds": 24.06
+      "seconds": 16.53
     },
     {
       "check": "Browser interactions",
       "exit_code": 0,
-      "seconds": 14.98
+      "seconds": 11.92
     }
   ]
 }
